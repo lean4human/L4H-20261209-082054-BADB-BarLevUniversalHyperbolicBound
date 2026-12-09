@@ -24,6 +24,30 @@
           "value": "该猜想询问互补文件的期望检索时间是否存在统一的权衡关系，适用于所有有限域、码长和生成矩阵。反例表明，已对文件专用码成立的双曲不等式无法推广到任意线性码。"
         }
       },
+      "review": {
+        "boundary_cases": "The original max condition excludes (1,1) and includes (1,2) and (2,1). The case n = k and full-rank matrices with repeated or mixed columns are included. No file is recovered at time zero, and any never-recovering paths have measure zero.",
+        "correspondence": {
+          "conclusion": "For each such generator, the sum s₁/E₁(G) + s₂/E₂(G) is at most one, with each Eᵢ the mean first whole-file recovery time.",
+          "correspondence": "Lean reindexes columns and basis vectors from zero and retains each physical column index as an outcome. Nat.find selects the first successful prefix. Rank and a coupon-collector tail bound give an integrable stopping time for both files and ensure the real expectations match the paper.",
+          "definitions": "The two files are complementary standard-coordinate spans. A sample is an infinite sequence of physical column indices with independent uniform coordinates. Recovery means the entire file is contained in the span of a sampled prefix.",
+          "hypotheses": "The field is finite, s₁ and s₂ are positive, max(s₁,s₂) ≥ 2, k = s₁ + s₂, n ≥ k, and the k by n generator has row rank k.",
+          "reviewer": "site-review-n_2FUrOAB9cZDwOvFkBCmTqz4mK62noWGZmKO24bF64",
+          "scope": "The target covers the full two-file Conjecture 1. Conjecture 2 concerns comparison with a length-(n+1) generator. Conjecture 3 concerns closure of a union of regions and explicitly relates one inclusion to Conjecture 1. The multi-file problem has f > 2.",
+          "source_statement": "Daniella Bar-Lev, arXiv:2603.17154v2 (19 July 2026), §V-B, Conjecture 1, equation (32), printed and PDF p. 27. Section II-A, pp. 5–6, supplies Definitions 1 and 3 and equation (2). Section VIII, p. 40, lists the conjecture as open."
+        },
+        "dependencies": "The frozen target imports Mathlib for product measures, PMFs, the real integral, matrix rank and the standard coordinate basis. The separate Solution.lean imports the pinned TrureTuring theorem for the negation.",
+        "domains": "Lean quantifies over finite fields, positive integer file sizes and arbitrary legal integer lengths. Its coordinate and column indices are finite ordinals, and its expected times and the inequality take values in the reals.",
+        "evidence": {
+          "audit_sha256": "7b9387b1566133c699fab25f5381143361063425ffc0a63c281c399c02d426d6",
+          "owner_pull_request": 1,
+          "proposal_sha256": "11f54616e01b6124f77f9ab12dda9719e1c2bfeaa9e604e2918bfd38c130baa3"
+        },
+        "nonvacuity": "The identity generator padded by zero columns witnesses full row rank for each legal length. In the case (s₁,s₂,n) = (1,2,3) with the identity generator, the two expected draw counts are 3 and 9/2.",
+        "preparer": "site-publication-74b4844abe908643e655924f4b8e414e248f0687",
+        "reviewer": "site-review-n_2FUrOAB9cZDwOvFkBCmTqz4mK62noWGZmKO24bF64",
+        "source_sha256": "56f9e5ad95045b52da70d02b3c67225d146e3507843cb3ae02859b6b73324fe9",
+        "target_digest": "7ce1c1241d3ce079d943ba2b9ecddb8378895406076b8c9e2ae248cbd7c8dfb3"
+      },
       "source": {
         "authors": [
           "Daniella Bar-Lev"
@@ -34,7 +58,7 @@
         "revision": "74b4844abe908643e655924f4b8e414e248f0687",
         "sha256": "56f9e5ad95045b52da70d02b3c67225d146e3507843cb3ae02859b6b73324fe9"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "7ce1c1241d3ce079d943ba2b9ecddb8378895406076b8c9e2ae248cbd7c8dfb3"
     }
   }

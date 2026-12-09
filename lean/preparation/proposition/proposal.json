@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\mathbb F_q$ be any finite field.",
+      "id": "finite-field",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (K : Type) (field : Field K) (_finite : Fintype K), @barLevHyperbolicBound K field",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$s_1,s_2\\ge 1$ be integers with $\\max\\{s_1,s_2\\}\\ge 2$, put $k=s_1+s_2$, and let $n\\ge k$.",
+      "id": "positive-file-sizes",
+      "lean_fragment": "def barLevHyperbolicBound (K : Type*) [Field K] : Prop :=\n  ∀ firstSize secondSize : ℕ, ∀ (_hfirst : 0 < firstSize), 0 < secondSize →\n    2 ≤ max firstSize secondSize →\n    ∀ length : ℕ, ∀ (_hlength : firstSize + secondSize ≤ length),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For any rank-$k$ matrix $G=[g_1,\\ldots,g_n]\\in\\mathbb F_q^{k\\times n}$, set",
+      "id": "generator-and-rank",
+      "lean_fragment": "    ∀ length : ℕ, ∀ (_hlength : firstSize + secondSize ≤ length),\n    letI : NeZero length := ⟨by omega⟩\n    ∀ generator : Fin length → (Fin (firstSize + secondSize) → K),\n      Matrix.rank (Matrix.of (fun row column => generator column row)) =\n        firstSize + secondSize →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$F_1=\\operatorname{span}_{\\mathbb F_q}(e_1,\\ldots,e_{s_1}),\\qquad F_2=\\operatorname{span}_{\\mathbb F_q}(e_{s_1+1},\\ldots,e_k),$$\nwhere $e_1,\\ldots,e_k$ are the standard basis vectors.",
+      "id": "complementary-coordinate-files",
+      "lean_fragment": "noncomputable def barLevFirstFile (K : Type*) [Field K] (firstSize secondSize : ℕ) :\n    Submodule K (Fin (firstSize + secondSize) → K) :=\n  Submodule.span K ((Pi.basisFun K (Fin (firstSize + secondSize))) ''\n    {index | index.val < firstSize})\n\nnoncomputable def barLevSecondFile (K : Type*) [Field K] (firstSize secondSize : ℕ) :\n    Submodule K (Fin (firstSize + secondSize) → K) :=\n  Submodule.span K ((Pi.basisFun K (Fin (firstSize + secondSize))) ''\n    {index | firstSize ≤ index.val})",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Draw $J_1,J_2,\\ldots$ independently and uniformly from $\\{1,\\ldots,n\\}$ with replacement.",
+      "id": "iid-physical-draws",
+      "lean_fragment": "noncomputable def barLevUniformPmf (α : Type*) [Fintype α] [Nonempty α] : PMF α :=\n  PMF.ofFintype (fun _ => (Fintype.card α : ℝ≥0∞)⁻¹) (by\n    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]\n    exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)\n      (ENNReal.natCast_ne_top _))\n\n/-- The iid law on sequences of physical column indices. -/\nnoncomputable def barLevUniformSamples (alphabet : Type*) [Fintype alphabet] [Nonempty alphabet]\n    [MeasurableSpace alphabet] : Measure (ℕ → alphabet) :=\n  Measure.infinitePi (fun _ => (barLevUniformPmf alphabet).toMeasure)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\tau_i(G)$ be the first draw count $t\\ge 0$ for which\n$$F_i\\subseteq\\operatorname{span}_{\\mathbb F_q}\\{g_{J_1},\\ldots,g_{J_t}\\},$$",
+      "id": "whole-file-first-recovery",
+      "lean_fragment": "noncomputable def barLevPrefixSpan {K V alphabet : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (columns : alphabet → V) (sample : ℕ → alphabet) (time : ℕ) : Submodule K V :=\n  Submodule.span K (Set.range (fun index : Fin time => columns (sample index)))\n\ndef barLevRecovered {K V alphabet : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (columns : alphabet → V) (file : Submodule K V) (time : ℕ)\n    (sample : ℕ → alphabet) : Prop :=\n  file ≤ barLevPrefixSpan columns sample time\n\nopen Classical in\nnoncomputable def barLevMinimumTime {Ω : Type*}\n    (recovered : ℕ → Ω → Prop) (sample : Ω) : ℝ≥0∞ :=\n  if found : ∃ time, recovered time sample then (Nat.find found : ℝ≥0∞) else ⊤\n\n/-- Section II, Definition 3. The first prefix that recovers the whole file. -/\nnoncomputable def barLevRetrievalTime {K V alphabet : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (columns : alphabet → V) (file : Submodule K V) (sample : ℕ → alphabet) : ℝ≥0∞ :=\n  barLevMinimumTime (barLevRecovered columns file) sample",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and write $E_i(G)=\\mathbb E[\\tau_i(G)]$. Does every such $G$ satisfy\n$$\\frac{s_1}{E_1(G)}+\\frac{s_2}{E_2(G)}\\le 1\\,?$$",
+      "id": "expected-time-inequality",
+      "lean_fragment": "      (firstSize : ℝ) / (∫ sample, (barLevRetrievalTime generator\n        (barLevFirstFile K firstSize secondSize) sample).toReal\n        ∂barLevUniformSamples (Fin length)) +\n      (secondSize : ℝ) / (∫ sample, (barLevRetrievalTime generator\n        (barLevSecondFile K firstSize secondSize) sample).toReal\n        ∂barLevUniformSamples (Fin length)) ≤ 1",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-74b4844abe908643e655924f4b8e414e248f0687",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target states the positive inequality using first whole-file recovery under independent draws of physical column indices, with all finite fields and all permitted dimensions and generators quantified.",
+      "credit": "Daniella Bar-Lev posed Conjecture 1 in arXiv:2603.17154v2, §V-B, equation (32), and lists it as open in §VIII. TrureTuring subsequently proved its negation in VandermondeHyperbolicRefutation.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+      "motivation": "Recovering each complementary file as a whole gives a trade-off between the two expected draw counts. The conjecture asks whether one hyperbolic restriction holds uniformly for all full-rank linear encodings.",
+      "statement": "Let $\\mathbb F_q$ be any finite field. Let $s_1,s_2\\ge 1$ be integers with $\\max\\{s_1,s_2\\}\\ge 2$, put $k=s_1+s_2$, and let $n\\ge k$. For any rank-$k$ matrix $G=[g_1,\\ldots,g_n]\\in\\mathbb F_q^{k\\times n}$, set\n$$F_1=\\operatorname{span}_{\\mathbb F_q}(e_1,\\ldots,e_{s_1}),\\qquad F_2=\\operatorname{span}_{\\mathbb F_q}(e_{s_1+1},\\ldots,e_k),$$\nwhere $e_1,\\ldots,e_k$ are the standard basis vectors. Draw $J_1,J_2,\\ldots$ independently and uniformly from $\\{1,\\ldots,n\\}$ with replacement. Let $\\tau_i(G)$ be the first draw count $t\\ge 0$ for which\n$$F_i\\subseteq\\operatorname{span}_{\\mathbb F_q}\\{g_{J_1},\\ldots,g_{J_t}\\},$$\nand write $E_i(G)=\\mathbb E[\\tau_i(G)]$. Does every such $G$ satisfy\n$$\\frac{s_1}{E_1(G)}+\\frac{s_2}{E_2(G)}\\le 1\\,?$$",
+      "title": "Bar-Lev’s universal hyperbolic bound conjecture for two-file retrieval"
+    },
+    "zh": {
+      "contribution": "Lean 目标保留原不等式的方向，以物理列索引的独立有放回抽样定义整文件首次恢复时间，并量化任意有限域及所有合法的尺寸、码长和生成矩阵。",
+      "credit": "Daniella Bar-Lev 在 arXiv:2603.17154v2 第 V-B 节公式 (32) 提出猜想 1，第 VIII 节仍将其列为开放。TrureTuring 在固定提交 837f9c718ae0607cf45876459311ba4677717d22 的 VandermondeHyperbolicRefutation.result 给出形式化否证。",
+      "motivation": "互补文件必须整块恢复，因此两个文件的期望抽取次数存在权衡。原猜想询问同一个双曲不等式是否适用于所有满行秩线性编码。",
+      "statement": "任取有限域 $\\mathbb F_q$。设 $s_1,s_2\\ge 1$ 为整数且 $\\max\\{s_1,s_2\\}\\ge 2$，令 $k=s_1+s_2$，取 $n\\ge k$。对任意秩为 $k$ 的矩阵 $G=[g_1,\\ldots,g_n]\\in\\mathbb F_q^{k\\times n}$，令\n$$F_1=\\operatorname{span}_{\\mathbb F_q}(e_1,\\ldots,e_{s_1}),\\qquad F_2=\\operatorname{span}_{\\mathbb F_q}(e_{s_1+1},\\ldots,e_k),$$\n其中 $e_1,\\ldots,e_k$ 为标准基向量。从 $\\{1,\\ldots,n\\}$ 中独立、均匀、有放回地抽取列索引 $J_1,J_2,\\ldots$。令 $\\tau_i(G)$ 为首次满足\n$$F_i\\subseteq\\operatorname{span}_{\\mathbb F_q}\\{g_{J_1},\\ldots,g_{J_t}\\}$$\n的抽取次数 $t\\ge 0$，并记 $E_i(G)=\\mathbb E[\\tau_i(G)]$。上述每个 $G$ 是否都满足\n$$\\frac{s_1}{E_1(G)}+\\frac{s_2}{E_2(G)}\\le 1\\,?$$",
+      "title": "Bar-Lev 的双文件检索通用双曲界猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-082054-BADB-BarLevUniversalHyperbolicBound",
+  "review_scope": {
+    "boundary_cases": "The original max condition excludes (1,1) and includes (1,2) and (2,1). The case n = k and full-rank matrices with repeated or mixed columns are included. No file is recovered at time zero, and any never-recovering paths have measure zero.",
+    "correspondence": {
+      "conclusion": "For each such generator, the sum s₁/E₁(G) + s₂/E₂(G) is at most one, with each Eᵢ the mean first whole-file recovery time.",
+      "correspondence": "Lean reindexes columns and basis vectors from zero and retains each physical column index as an outcome. Nat.find selects the first successful prefix. Rank and a coupon-collector tail bound give an integrable stopping time for both files and ensure the real expectations match the paper.",
+      "definitions": "The two files are complementary standard-coordinate spans. A sample is an infinite sequence of physical column indices with independent uniform coordinates. Recovery means the entire file is contained in the span of a sampled prefix.",
+      "hypotheses": "The field is finite, s₁ and s₂ are positive, max(s₁,s₂) ≥ 2, k = s₁ + s₂, n ≥ k, and the k by n generator has row rank k.",
+      "reviewer": "site-review-n_2FUrOAB9cZDwOvFkBCmTqz4mK62noWGZmKO24bF64",
+      "scope": "The target covers the full two-file Conjecture 1. Conjecture 2 concerns comparison with a length-(n+1) generator. Conjecture 3 concerns closure of a union of regions and explicitly relates one inclusion to Conjecture 1. The multi-file problem has f > 2.",
+      "source_statement": "Daniella Bar-Lev, arXiv:2603.17154v2 (19 July 2026), §V-B, Conjecture 1, equation (32), printed and PDF p. 27. Section II-A, pp. 5–6, supplies Definitions 1 and 3 and equation (2). Section VIII, p. 40, lists the conjecture as open."
+    },
+    "dependencies": "The frozen target imports Mathlib for product measures, PMFs, the real integral, matrix rank and the standard coordinate basis. The separate Solution.lean imports the pinned TrureTuring theorem for the negation.",
+    "domains": "Lean quantifies over finite fields, positive integer file sizes and arbitrary legal integer lengths. Its coordinate and column indices are finite ordinals, and its expected times and the inequality take values in the reals.",
+    "nonvacuity": "The identity generator padded by zero columns witnesses full row rank for each legal length. In the case (s₁,s₂,n) = (1,2,3) with the identity generator, the two expected draw counts are 3 and 9/2.",
+    "preparer": "site-publication-74b4844abe908643e655924f4b8e414e248f0687",
+    "reviewer": "site-review-n_2FUrOAB9cZDwOvFkBCmTqz4mK62noWGZmKO24bF64",
+    "source_sha256": "56f9e5ad95045b52da70d02b3c67225d146e3507843cb3ae02859b6b73324fe9",
+    "target_digest": "7ce1c1241d3ce079d943ba2b9ecddb8378895406076b8c9e2ae248cbd7c8dfb3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Daniella Bar-Lev"
+    ],
+    "locator": "arXiv:2603.17154v2. Section V-B, Conjecture 1 (Universal hyperbolic bound), equation (32), printed and PDF p. 27. Section II-A, pp. 5–6, Definitions 1 and 3 and equation (2).",
+    "path": "README.md",
+    "prior_credit": "Daniella Bar-Lev posed Conjecture 1. The pinned TrureTuring theorem D5.S3.Resource.VandermondeHyperbolicRefutation.result gives a complete Lean refutation using a rank-three, twenty-column matrix over the field with eleven elements. It computes the expected stopping times for the two original coordinate files.",
+    "revision": "74b4844abe908643e655924f4b8e414e248f0687",
+    "sha256": "56f9e5ad95045b52da70d02b3c67225d146e3507843cb3ae02859b6b73324fe9"
+  },
+  "source_digest": "56f9e5ad95045b52da70d02b3c67225d146e3507843cb3ae02859b6b73324fe9",
+  "sources": {
+    "README.md": {
+      "sha256": "56f9e5ad95045b52da70d02b3c67225d146e3507843cb3ae02859b6b73324fe9"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Probability.ProductMeasure\nimport Mathlib.Probability.ProbabilityMassFunction.Constructions\nimport Mathlib.MeasureTheory.Integral.Bochner.Basic\nimport Mathlib.LinearAlgebra.Matrix.Rank\nimport Mathlib.LinearAlgebra.StdBasis\nimport Mathlib.Tactic\n\nopen MeasureTheory\nopen scoped BigOperators ENNReal\n\nnoncomputable def barLevUniformPmf (α : Type*) [Fintype α] [Nonempty α] : PMF α :=\n  PMF.ofFintype (fun _ => (Fintype.card α : ℝ≥0∞)⁻¹) (by\n    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]\n    exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)\n      (ENNReal.natCast_ne_top _))\n\n/-- The iid law on sequences of physical column indices. -/\nnoncomputable def barLevUniformSamples (alphabet : Type*) [Fintype alphabet] [Nonempty alphabet]\n    [MeasurableSpace alphabet] : Measure (ℕ → alphabet) :=\n  Measure.infinitePi (fun _ => (barLevUniformPmf alphabet).toMeasure)\n\nnoncomputable def barLevPrefixSpan {K V alphabet : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (columns : alphabet → V) (sample : ℕ → alphabet) (time : ℕ) : Submodule K V :=\n  Submodule.span K (Set.range (fun index : Fin time => columns (sample index)))\n\ndef barLevRecovered {K V alphabet : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (columns : alphabet → V) (file : Submodule K V) (time : ℕ)\n    (sample : ℕ → alphabet) : Prop :=\n  file ≤ barLevPrefixSpan columns sample time\n\nopen Classical in\nnoncomputable def barLevMinimumTime {Ω : Type*}\n    (recovered : ℕ → Ω → Prop) (sample : Ω) : ℝ≥0∞ :=\n  if found : ∃ time, recovered time sample then (Nat.find found : ℝ≥0∞) else ⊤\n\n/-- Section II, Definition 3. The first prefix that recovers the whole file. -/\nnoncomputable def barLevRetrievalTime {K V alphabet : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (columns : alphabet → V) (file : Submodule K V) (sample : ℕ → alphabet) : ℝ≥0∞ :=\n  barLevMinimumTime (barLevRecovered columns file) sample\n\nnoncomputable def barLevFirstFile (K : Type*) [Field K] (firstSize secondSize : ℕ) :\n    Submodule K (Fin (firstSize + secondSize) → K) :=\n  Submodule.span K ((Pi.basisFun K (Fin (firstSize + secondSize))) ''\n    {index | index.val < firstSize})\n\nnoncomputable def barLevSecondFile (K : Type*) [Field K] (firstSize secondSize : ℕ) :\n    Submodule K (Fin (firstSize + secondSize) → K) :=\n  Submodule.span K ((Pi.basisFun K (Fin (firstSize + secondSize))) ''\n    {index | firstSize ≤ index.val})\n\ndef barLevHyperbolicBound (K : Type*) [Field K] : Prop :=\n  ∀ firstSize secondSize : ℕ, ∀ (_hfirst : 0 < firstSize), 0 < secondSize →\n    2 ≤ max firstSize secondSize →\n    ∀ length : ℕ, ∀ (_hlength : firstSize + secondSize ≤ length),\n    letI : NeZero length := ⟨by omega⟩\n    ∀ generator : Fin length → (Fin (firstSize + secondSize) → K),\n      Matrix.rank (Matrix.of (fun row column => generator column row)) =\n        firstSize + secondSize →\n      (firstSize : ℝ) / (∫ sample, (barLevRetrievalTime generator\n        (barLevFirstFile K firstSize secondSize) sample).toReal\n        ∂barLevUniformSamples (Fin length)) +\n      (secondSize : ℝ) / (∫ sample, (barLevRetrievalTime generator\n        (barLevSecondFile K firstSize secondSize) sample).toReal\n        ∂barLevUniformSamples (Fin length)) ≤ 1\n\n/-- Bar-Lev, arXiv:2603.17154v2, Section V-B, Conjecture 1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) (field : Field K) (_finite : Fintype K), @barLevHyperbolicBound K field\n",
+    "state": "preparing",
+    "target_digest": "7ce1c1241d3ce079d943ba2b9ecddb8378895406076b8c9e2ae248cbd7c8dfb3"
+  },
+  "target_id": "proposition"
+}
